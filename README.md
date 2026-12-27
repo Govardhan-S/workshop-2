@@ -1,26 +1,24 @@
-# Flask Kubernetes Local CI/CD Demo
+# Pocket Ledger — Expense Tracker
 
-This project contains a minimal Flask application that is packaged in Docker and deployed to a local Kubernetes cluster.
+Pocket Ledger is a small personal expense tracker built with Flask. Add an expense with a description, amount in INR, category, and date; review recent entries; remove entries; and see this month's and all-time spending totals.
 
-## What the app does
-
-The Flask app exposes a single endpoint at `/` and returns:
-
-`Hello from Flask inside Kubernetes!`
+The app uses SQLite and is intended for local or single-user demo use. It does not include user accounts or authentication.
 
 ## Local development
 
-Run the app in Docker Compose:
+Run it with Docker Compose:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-Then open:
+Open:
 
 ```text
 http://localhost:5000/
 ```
+
+Compose stores the database in a named Docker volume so entries survive container rebuilds.
 
 ## Docker build
 
@@ -28,16 +26,18 @@ http://localhost:5000/
 docker build -t flask-k8s-app .
 ```
 
+The image build checks Python syntax and runs the app's tests.
+
 ## Kubernetes deploy
 
-If you already have a local cluster available (such as Docker Desktop Kubernetes), deploy using:
+With a local cluster such as Docker Desktop Kubernetes:
 
 ```bash
 kubectl apply -f deployment.yaml
 kubectl apply -f service.yaml
 ```
 
-Then the app should be reachable on:
+The deployment uses a persistent volume claim for the SQLite database and runs one replica, since multiple app replicas must not write to separate SQLite files. The app is reachable at:
 
 ```text
 http://localhost:30007/
@@ -50,7 +50,7 @@ This repository includes a GitHub Actions workflow at `.github/workflows/local-c
 It will:
 
 1. Check out the code
-2. Build the Docker image, install dependencies, and validate Python syntax
+2. Build the Docker image, install dependencies, and run the syntax check and app tests
 3. Push the image to GitHub Container Registry (GHCR) using the workflow's `GITHUB_TOKEN`
 4. Apply the Kubernetes manifests to the local cluster
 5. Wait for rollout completion

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Pocket Ledger — Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Pocket Ledger home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Pocket Ledger</span>
+        </a>
+        <span class="local-badge"><span></span> Your personal expense tracker</span>
+      </header>
+
+      <section class="intro">
+        <div>
+          <p class="eyebrow">YOUR MONEY, MADE CLEAR</p>
+          <h1>Track spending.<br><span>Find your balance.</span></h1>
+          <p class="intro-copy">A simple place to record daily expenses and see where your money goes.</p>
+        </div>
+        <div class="intro-decoration" aria-hidden="true">
+          <div class="decor-circle circle-one"></div>
+          <div class="decor-circle circle-two"></div>
+          <div class="decor-card"><span>THIS MONTH</span><strong>₹</strong><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Spending summary">
+        <article class="summary-card primary-card">
+          <div class="summary-label"><span class="summary-icon">↗</span> SPENT THIS MONTH</div>
+          <p class="summary-value">{{ month_total|inr }}</p>
+          <p class="summary-note">Since the start of this month</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label"><span class="summary-icon soft-icon">◎</span> ALL-TIME SPENDING</div>
+          <p class="summary-value">{{ all_time_total|inr }}</p>
+          <p class="summary-note">Across all recorded expenses</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label"><span class="summary-icon soft-icon">#</span> EXPENSES TRACKED</div>
+          <p class="summary-value">{{ expense_count }}</p>
+          <p class="summary-note">A little awareness adds up</p>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel add-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ADD TO YOUR LEDGER</p>
+              <h2>New expense</h2>
+            </div>
+            <span class="heading-symbol" aria-hidden="true">+</span>
+          </div>
+
+          {% if error %}
+            <p class="error-message" role="alert">{{ error }}</p>
+          {% endif %}
+
+          <form action="{{ url_for('add_expense') }}" method="post" class="expense-form">
+            <label for="description">What did you spend on?</label>
+            <input
+              id="description"
+              name="description"
+              type="text"
+              maxlength="80"
+              placeholder="e.g. Lunch with friends"
+              value="{{ form_data.get('description', '') }}"
+              required
+            >
+
+            <div class="form-row">
+              <div>
+                <label for="amount">Amount (INR)</label>
+                <div class="amount-input">
+                  <span aria-hidden="true">₹</span>
+                  <input
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    min="0.01"
+                    max="999999999.99"
+                    step="0.01"
+                    placeholder="0.00"
+                    value="{{ form_data.get('amount', '') }}"
+                    required
+                  >
+                </div>
+              </div>
+              <div>
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option value="" disabled {% if not form_data.get('category') %}selected{% endif %}>Choose one</option>
+                  {% for category in categories %}
+                    <option value="{{ category }}" {% if form_data.get('category') == category %}selected{% endif %}>{{ category }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <label for="expense_date">Date</label>
+            <input
+              id="expense_date"
+              name="expense_date"
+              type="date"
+              value="{{ form_data.get('expense_date', today) }}"
+              required
+            >
+
+            <button class="submit-button" type="submit">Add expense <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="privacy-note"><span aria-hidden="true">●</span> Your entries are stored with this app.</p>
+        </article>
+
+        <article class="panel history-panel">
+          <div class="panel-heading history-heading">
+            <div>
+              <p class="eyebrow">YOUR ACTIVITY</p>
+              <h2>Recent expenses</h2>
+            </div>
+            <span class="count-pill">{{ expense_count }} total</span>
+          </div>
+
+          {% if expenses %}
+            <div class="expense-list">
+              {% for expense in expenses %}
+                <div class="expense-item">
+                  <div class="category-mark category-{{ expense['category']|lower }}" aria-hidden="true">
+                    {% if expense['category'] == 'Food' %}F
+                    {% elif expense['category'] == 'Transport' %}T
+                    {% elif expense['category'] == 'Housing' %}H
+                    {% elif expense['category'] == 'Utilities' %}U
+                    {% elif expense['category'] == 'Health' %}+ 
+                    {% elif expense['category'] == 'Shopping' %}S
+                    {% else %}O{% endif %}
+                  </div>
+                  <div class="expense-details">
+                    <strong>{{ expense['description'] }}</strong>
+                    <span>{{ expense['category'] }} <i>·</i> {{ expense['expense_date'] }}</span>
+                  </div>
+                  <div class="expense-end">
+                    <strong>{{ expense['amount_cents']|inr }}</strong>
+                    <form action="{{ url_for('delete_expense', expense_id=expense['id']) }}" method="post">
+                      <button class="delete-button" type="submit" aria-label="Delete {{ expense['description'] }}">Delete</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">↘</span>
+              <h3>Your ledger starts here</h3>
+              <p>Add your first expense to see your spending history and totals.</p>
+            </div>
+          {% endif %}
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>Small steps make a clearer picture.</span>
+        <span>POCKET LEDGER <i>·</i> PRIVATE BY DESIGN</span>
+      </footer>
+    </main>
+  </body>
+</html>
