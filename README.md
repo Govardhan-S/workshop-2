@@ -176,7 +176,7 @@ http://localhost:30007/
 
 If the browser reports `ERR_CONNECTION_REFUSED`, forward the Service to a local port instead. Run this in PowerShell and leave that window open:
 
-```powershell
+```powershell--
 kubectl port-forward --address 127.0.0.1 service/flask-service 5001:80
 ```
 
