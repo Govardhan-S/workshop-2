@@ -10,6 +10,9 @@ jobs:
   build-test-and-deploy:
     runs-on: self-hosted
     environment: local
+    defaults:
+      run:
+        shell: cmd
     permissions:
       contents: read
       packages: write
@@ -43,7 +46,7 @@ jobs:
 
       - name: Ensure Kubernetes context is available
         run: |
-          kubectl config use-context docker-desktop || true
+          kubectl config use-context docker-desktop
           kubectl config current-context
           kubectl cluster-info
 
