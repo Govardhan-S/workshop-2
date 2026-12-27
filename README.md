@@ -50,12 +50,10 @@ This repository includes a GitHub Actions workflow at `.github/workflows/local-c
 It will:
 
 1. Check out the code
-2. Install Python dependencies
-3. Validate the Python app with `compileall`
-4. Build a Docker image
-5. Push it to GitHub Container Registry (GHCR) using the workflow's `GITHUB_TOKEN`
-6. Apply the Kubernetes manifests to the local cluster
-7. Wait for rollout completion
+2. Build the Docker image, install dependencies, and validate Python syntax
+3. Push the image to GitHub Container Registry (GHCR) using the workflow's `GITHUB_TOKEN`
+4. Apply the Kubernetes manifests to the local cluster
+5. Wait for rollout completion
 
 ### GHCR and local cluster setup
 
